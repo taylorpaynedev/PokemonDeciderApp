@@ -107,6 +107,10 @@ class GenAlg:
             print(i)    
             if (i == "MissingNo."): continue
             currentRow = self.gen.loc[self.gen['Name'] == i]
+            # Pokemon filtered out of self.gen (Total > 600 or Mega) won't be found here
+            if currentRow.empty:
+                print(f"'{i}' not in filtered dataset (Total > 600 or Mega); skipping type count")
+                continue
             teamTypes[currentRow['Type 1'].values[0]] += 1
             if currentRow['Type 2'].values[0] != 'None':
                 teamTypes[currentRow['Type 2'].values[0]] += 1

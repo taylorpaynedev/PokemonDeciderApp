@@ -16,7 +16,7 @@ function PokemonDropdown( { label, Data } ) {
     speed: "0",
     type1: "",
     type2: "",
-    image: 'pkmnSprites/pkmn4.png',
+    image: 'pkmnSprites/pkmn0.png',
     label: {label}
   });
 
