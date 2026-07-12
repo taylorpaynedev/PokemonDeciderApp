@@ -14,9 +14,25 @@ choice to make. For we will make it for them!
 * **Create by** : CS 498 Group
 
 to run:
-1. go to frontend folder
-2. use command "npm start" for frontend
-3. use command "npm run start-backend" for backend
+
+**Backend (Flask)** — from the `pokemondecider/backend` folder:
+
+1. Activate the Python virtual environment:
+   * macOS / Linux: `source venv/bin/activate`
+   * Windows (PowerShell): `venv\Scripts\Activate.ps1`
+   * Windows (cmd): `venv\Scripts\activate.bat`
+
+   > If the `venv` folder does not exist yet, create it first with `python3 -m venv venv`, then activate it (above) and install the dependencies with `pip install -r requirements.txt`.
+2. With the env active, start the backend. Either:
+   * from `pokemondecider/backend`: `flask run --debug`, or
+   * from `pokemondecider/frontend`: `npm run start-backend`
+
+**Frontend (React)** — from the `pokemondecider/frontend` folder:
+
+1. Install dependencies (first time only): `npm install`
+2. Start the dev server: `npm start` (runs on port 3001)
+
+When you're finished, run `deactivate` to exit the virtual environment.
 
 ### User Interface
 <img src="UI.png"
