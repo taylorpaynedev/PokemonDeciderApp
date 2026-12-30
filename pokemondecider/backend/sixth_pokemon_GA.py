@@ -53,8 +53,8 @@ class GenAlg:
                             type_index = list(pokemon_types).index(t)
                             type_effectiveness += self.damageArray[type_index]
                     # print("Exiting 3rd For Loop")
-                    # Calculate reverse type effectiveness score to find complementing types
-                    reverse_type_effectiveness = np.ones(18) - type_effectiveness
+                # Calculate reverse type effectiveness score to find complementing types
+                reverse_type_effectiveness = np.ones(18) - type_effectiveness
                 # Combine total stats and type effectiveness score
                 combined_effectiveness = total_stats * reverse_type_effectiveness
                 #if combined score is higher than the current best
@@ -65,7 +65,8 @@ class GenAlg:
 
     #Calculates the fitness or total stats of a given Pokemon team
     def fitness(self,pokemon_team):
-        team_stats = self.gen[self.gen['Name'].isin(pokemon_team)].sum()
+        stat_cols = ['HP', 'Attack', 'Defense', 'SpAtk', 'SpDef', 'Speed']
+        team_stats = self.gen.loc[self.gen['Name'].isin(pokemon_team), stat_cols].sum()
         total_stats = int(team_stats['HP']) + int(team_stats['Attack']) + int(team_stats['Defense']) + int(team_stats['SpAtk'])  + int(team_stats['SpDef']) + int(team_stats['Speed'])
         typeCoverage = sum(1 for value in self.teamTypes.values() if value > 0)
         return typeCoverage * total_stats
@@ -75,7 +76,8 @@ class GenAlg:
         # print("Entering Create Random Slots")
         assert len(self.user_pokemon) != 6
         numRandomSlots =  6 - len(self.user_pokemon)
-        randMon = random.sample(gen['Name'].tolist(), numRandomSlots)
+        available_names = [name for name in gen['Name'].tolist() if name not in self.user_pokemon]
+        randMon = random.sample(available_names, numRandomSlots)
         # randMon = self.user_pokemon + randMon
 
         # print("Exiting Create Random Slots")
@@ -87,18 +89,27 @@ class GenAlg:
         midpoint = self.teamSize // 2
         #Offspring = First half of parent 1 + second half of parent 2
         offspring = parent1[:midpoint] + parent2[midpoint:]
+        if len(set(offspring)) < len(offspring):
+            seen = set(self.user_pokemon)
+            candidates = [name for name in self.gen['Name'].tolist() if name not in seen and name not in offspring]
+            deduped = []
+            for mon in offspring:
+                if mon in seen and candidates:
+                    mon = random.choice(candidates)
+                    candidates.remove(mon)
+                seen.add(mon)
+                deduped.append(mon)
+            offspring = deduped
         return offspring
 
     #Mutate by randomly replacing one pokemon with another
     def mutate(self,pokemon_team, mutation_rate, gen):
-        if random.random() < mutation_rate:
-            #random index
-            i = 0
-            while pokemon_team[i] in self.user_pokemon:
-                i = random.randint(0, self.teamSize - 1)
-            #Replace Pokemon at index with a randomly chosen pokemon
-            new_pokemon = random.choice(gen['Name'].tolist())
-            pokemon_team[i] = new_pokemon
+        if random.random() < mutation_rate and pokemon_team:
+            i = random.randint(0, len(pokemon_team) - 1)
+            excluded = set(self.user_pokemon) | set(pokemon_team)
+            candidates = [name for name in gen['Name'].tolist() if name not in excluded]
+            if candidates:
+                pokemon_team[i] = random.choice(candidates)
 
     def countTypes(self):
         teamTypes = {type_: 0 for type_ in self.types}

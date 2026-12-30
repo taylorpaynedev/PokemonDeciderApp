@@ -73,7 +73,7 @@ def receive_data_from_frontend():
                 pokemonTeam[currentLabel] = currentName
             else:
                 print("POPPING: ", currentLabel,end="\n")   
-                pokemonTeam.pop(currentLabel)
+                pokemonTeam.pop(currentLabel, None)
             # Process the data as needed
             response = jsonify({'message': 'Data received and processed successfully'})
         except Exception as e:
