@@ -229,3 +229,11 @@ html{
   height: auto;
   width: 100%;
 }
+
+#elementContainer{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 20px;
+}
